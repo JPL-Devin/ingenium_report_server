@@ -242,6 +242,7 @@ module.exports.to_pdf = async function to_pdf(html_content, pdf_header) {
   const options = {
     headless: true,
     executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
+    ignoreHTTPSErrors: true,
     dumpio: config.BROWSER_DEBUG,    // to optionally send browser activity logs to stdout
     args: [
       '--no-sandbox',
