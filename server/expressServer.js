@@ -8,7 +8,7 @@ const cookieParser = require('cookie-parser');
 const bodyParser = require('body-parser');
 const jwt = require('jsonwebtoken');
 const winston = require('winston');
-const { OpenApiValidator } = require('express-openapi-validator');
+const OpenApiValidator = require('express-openapi-validator');
 const openapiRouter = require('./utils/openapiRouter');
 const log = require('./logger');
 var config = require('./config');
@@ -51,11 +51,11 @@ function addJWTHandler(req, res, next) {
         algorithms: ['RS256']
       });
     } catch (e) {
-      req.res.status(401).json({
+      res.status(401).json({
         'message': 'Invalid JWT token',
         'details': [e.toString()]
       });
-      return req.res.end();
+      return;
     }
 
     const scopes = decoded['scopes'];
@@ -67,12 +67,12 @@ function addJWTHandler(req, res, next) {
     if(intersection_scopes.length > 0) {
       return next();
     } else {
-      req.res.status(403).json({'message': 'user does not have the permission'});
-      return req.res.end();              
+      res.status(403).json({'message': 'user does not have the permission'});
+      return;              
     }
         
   } else {
-    return req.res.status(401).json({'message': 'JWT token was not provided'});
+    return res.status(401).json({'message': 'JWT token was not provided'});
   }      
   
   next();
@@ -106,9 +106,13 @@ class ExpressServer {
       res.status(200);
       res.json(req.query);
     });
-    new OpenApiValidator({
-      apiSpecPath: this.openApiPath,
-    }).install(this.app);
+    this.app.use(
+      OpenApiValidator.middleware({
+        apiSpec: this.openApiPath,
+        validateRequests: true,
+        validateResponses: false,
+      }),
+    );
     this.app.use(addJWTHandler);
     
     this.app.use(openapiRouter());
