@@ -241,6 +241,7 @@ module.exports.to_pdf = async function to_pdf(html_content, pdf_header) {
   const t0 = new Date();
   const options = {
     headless: true,
+    executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
     ignoreHTTPSErrors: true,
     dumpio: config.BROWSER_DEBUG,    // to optionally send browser activity logs to stdout
     args: [
@@ -314,12 +315,15 @@ module.exports.to_pdf = async function to_pdf(html_content, pdf_header) {
     } finally {
       // See this github issue for more information on how to handle zombie process
       // https://github.com/puppeteer/puppeteer/issues/1825
-      const pid = browser.process().pid
-      log.error(`Killing the Chromium Process Id ${pid}`);
-      try {
-        process.kill(pid, 'SIGKILL');
-      } catch (e) {
-        log.debug(`Error Killing Chromium: ${e}`);
+      const browserProcess = browser.process();
+      if (browserProcess) {
+        const pid = browserProcess.pid;
+        log.error(`Killing the Chromium Process Id ${pid}`);
+        try {
+          process.kill(pid, 'SIGKILL');
+        } catch (e) {
+          log.debug(`Error Killing Chromium: ${e}`);
+        }
       }
     }
 
