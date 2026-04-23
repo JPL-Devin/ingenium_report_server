@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "prestart": "npm install",
-    "start": "node index.js"
+    "start": "node index.js",
+    "test": "jest --coverage --forceExit --detectOpenHandles"
   },
   "keywords": [
     "report-generation",
@@ -18,7 +19,7 @@
     "puppeteer",
     "nodejs"
   ],
-  "license": "Apache-2.0", 
+  "license": "Apache-2.0",
   "private": false,
   "repository": {
     "type": "git",
@@ -57,18 +58,27 @@
     "moment": "^2.30.1",
     "mustache": "^4.2.0",
     "nodemailer": "^8.0.4",
-    "puppeteer": "^24.9.0",
     "ono": "^5.0.1",
     "openapi-sampler": "^1.0.0-beta.15",
+    "puppeteer": "^24.9.0",
     "swagger-ui-express": "^5.0.1",
     "uuid": "^13.0.0",
     "v-node-htmldiff": "^1.0.4",
     "winston": "^3.19.0",
     "yamljs": "^0.3.0"
   },
+  "jest": {
+    "testMatch": ["**/__tests__/**/*.test.js"],
+    "testPathIgnorePatterns": ["/node_modules/", "/services/pdf/test.js"],
+    "transformIgnorePatterns": ["/node_modules/(?!uuid)"]
+  },
   "eslintConfig": {
     "env": {
       "node": true
     }
+  },
+  "devDependencies": {
+    "jest": "^30.3.0",
+    "supertest": "^7.2.2"
   }
 }
